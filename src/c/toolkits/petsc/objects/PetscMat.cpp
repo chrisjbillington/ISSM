@@ -50,14 +50,13 @@ PetscMat::PetscMat(int m,int n,int M,int N,int* d_nnz,int* o_nnz){/*{{{*/
 	 * not make that distinction.
 	*/
 	#ifdef _HAVE_PETSC_MPI_
+		PetscErrorCode ierr = MatMPIAIJSetPreallocation(this->matrix,0,d_nnz,0,o_nnz);
+	#else
 		int* nnz = new int[M];
 		for(int i = 0; i < M; i++)
 			nnz[i] = o_nnz[i] + d_nnz[i];
-
 		PetscErrorCode ierr = MatSeqAIJSetPreallocation(this->matrix,0,nnz);
 		delete[] nnz;
-	#else
-		PetscErrorCode ierr = MatMPIAIJSetPreallocation(this->matrix,0,d_nnz,0,o_nnz);
 	#endif
 	if(ierr) _error_("PETSc could not allocate matrix (probably not enough memory)");
 //	MatSetOption(this->matrix,MAT_NEW_NONZERO_ALLOCATION_ERR,PETSC_FALSE);
